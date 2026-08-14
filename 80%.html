@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farm Valley 🌾 - Big World & Village</title>
+<style>
+  :root{
+    --sky-top:#64B5F6; --sky-bottom:#FFF176;
+    --grass:#7CB342; --grass-dark:#558B2F;
+    --dirt-base:#F4A460; 
+    --dirt:#D7CCC8; --dirt-dark:#8D6E63;
+    --wood:#8D6E63; --wood-dark:#5D4037; --wood-light:#BCAAA4;
+    --cream:#FFF8E1; --gold:#FFCA28; --gold-dark:#F57F17; --text-dark:#3E2723;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;font-family:'Trebuchet MS','Segoe UI',sans-serif;color:var(--text-dark);overflow:hidden;}
+  #app{position:relative;width:100vw;height:100vh;background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-bottom) 100%);}
+
+  .title-font{ font-family:'Courier New',monospace; font-weight:900; letter-spacing:2px; text-shadow:2px 2px 0 var(--wood-dark),4px 4px 0 rgba(0,0,0,0.15); }
+
+  /* ---------- MENU SCREEN ---------- */
+  #menuScreen{ position:absolute;inset:0;display:flex;align-items:center;justify-content:center; flex-direction:column;z-index:20; }
+  #menuBg{position:absolute;inset:0;width:100%;height:100%;}
+  .menu-panel{ position:relative;z-index:2; background:var(--cream); border:6px solid var(--wood-dark); border-radius:18px; padding:36px 44px; box-shadow:0 10px 0 var(--wood-dark),0 20px 40px rgba(0,0,0,0.4); text-align:center; max-width:420px; animation:popIn .5s ease-out; }
+  @keyframes popIn{from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .menu-panel h1{ font-size:34px;color:var(--wood-dark);margin:0 0 4px; }
+  .menu-panel p.subtitle{margin:0 0 22px;font-size:14px;color:#7a5a3a;}
+  .menu-btn{ display:block;width:100%; background:var(--gold); border:3px solid var(--gold-dark); color:#4a2f0f; font-weight:800;font-size:17px; padding:12px 18px;margin:10px 0; border-radius:12px;cursor:pointer; box-shadow:0 5px 0 var(--gold-dark); transition:transform .08s; }
+  .menu-btn:hover{filter:brightness(1.06);}
+  .menu-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--gold-dark);}
+  .menu-btn.secondary{ background:var(--wood-light);border-color:var(--wood-dark);color:var(--cream); box-shadow:0 5px 0 var(--wood-dark); }
+  #howtoBox{ display:none;text-align:left;font-size:13.5px;line-height:1.6; background:#fffaf0;border:2px dashed #c9a97a;border-radius:10px;padding:14px 16px;margin-top:14px; }
+  #howtoBox.show{display:block;}
+
+  /* ---------- GAME SCREEN ---------- */
+  #gameScreen{position:absolute;inset:0;display:none;flex-direction:column;}
+  #gameScreen.active{display:flex;}
+
+  #hud{ display:flex;align-items:center;justify-content:space-between; background:linear-gradient(180deg, #A1887F, #6D4C41); border-bottom:5px solid var(--wood-dark); padding:10px 16px;flex-wrap:wrap;gap:8px; box-shadow:0 4px 12px rgba(0,0,0,0.25); z-index:25; position: relative;}
+  .hud-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .hud-pill{ background:var(--cream);border:2px solid var(--wood-dark);border-radius:20px; padding:5px 12px;font-weight:800;font-size:14px;color:var(--wood-dark); display:flex;align-items:center;gap:6px;white-space:nowrap; box-shadow:0 2px 0 rgba(0,0,0,0.1); }
+  
+  .hud-pill.time-panel { background: linear-gradient(180deg, #FFFDE7, #FFF59D); border: 3px solid #F57F17; padding: 8px 16px; border-radius: 16px; box-shadow: 0 4px 8px rgba(0,0,0,0.2), inset 0 0 10px rgba(255,255,255,0.8); display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+  .hud-right{display:flex;gap:8px;}
+  .hud-btn{ background:var(--gold);border:2px solid var(--gold-dark);border-radius:10px; padding:7px 14px;font-weight:800;font-size:13px;color:#4a2f0f;cursor:pointer; box-shadow:0 3px 0 var(--gold-dark); transition:transform 0.1s;}
+  .hud-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold-dark);}
+  .hud-btn.alt{background:#81D4FA;border-color:#0288D1;box-shadow:0 3px 0 #0288D1;color:#01579B;}
+
+  /* ---------- STATUS BARS ---------- */
+  #statusPanel { position: absolute; top: 85px; left: 15px; z-index: 10; background: rgba(255,246,224,0.95); padding: 12px 16px; border: 3px solid var(--wood-dark); border-radius: 12px; box-shadow: 0 6px 12px rgba(0,0,0,0.3); pointer-events: none; }
+  .bar-title { font-size: 11px; font-weight: 800; color: var(--wood-dark); margin-bottom: 4px; text-shadow: 1px 1px 0 #FFF; }
+  .bar-title.mt { margin-top: 8px; }
+  .bar-bg { width: 140px; height: 16px; background: #3E2723; border: 2px solid var(--wood-dark); border-radius: 8px; position: relative; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+  .bar-fill { height: 100%; transition: width 0.3s; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3); }
+  .bar-fill.health { background: linear-gradient(90deg, #E53935, #FF8A80); }
+  .bar-fill.hunger { background: linear-gradient(90deg, #F57C00, #FFD54F); }
+  .bar-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: white; text-shadow: 1px 1px 2px #000, -1px -1px 0 #000; }
+
+  /* ---------- ENVIRONMENT OVERLAYS ---------- */
+  #nightOverlay { position: absolute; inset: 0; background: #00001A; opacity: 0; pointer-events: none; z-index: 5; transition: opacity 1s linear; mix-blend-mode: multiply;}
+  #weatherOverlay { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+
+  .drop { position: absolute; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.8)); width: 2px; height: 20px; animation: rainFall linear infinite; }
+  @keyframes rainFall { 0% { transform: translateY(-20px) rotate(10deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(10deg); opacity: 0.2; } }
+  .flake { position: absolute; background: white; border-radius: 50%; animation: snowFall linear infinite; filter: blur(1px); }
+  @keyframes snowFall { 0% { transform: translateY(-20px) translateX(0); opacity: 1; } 100% { transform: translateY(100vh) translateX(30px); opacity: 0.3; } }
+
+  /* ---------- FISHING MINIGAME ---------- */
+  #fishingMinigame { position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%); background: rgba(20, 30, 40, 0.95); border: 4px solid var(--sky-top); border-radius: 16px; padding: 20px 30px; text-align: center; color: white; z-index: 60; display: none; box-shadow: 0 10px 40px rgba(0,0,0,0.5); min-width: 320px; }
+  #fishTitle { margin: 0 0 15px; font-size: 18px; color: #A8D8EA; }
+  #fishPrompt { font-size: 24px; margin: 20px 0; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .fish-key { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: linear-gradient(180deg, #555, #222); border: 3px solid #777; border-radius: 8px; font-weight: bold; font-size: 22px; color: white; transition: all 0.1s; margin-bottom: 5px; box-shadow: 0 4px 0 #111;}
+  .fish-key.correct { background: linear-gradient(180deg, #7CB342, #33691E); border-color: #B2FF59; color: white; transform: scale(1.1) translateY(-2px); box-shadow: 0 0 15px #B2FF59; }
+  .fish-key.current { background: linear-gradient(180deg, #FFCA28, #FF8F00); border-color: #FFF59D; color: #000; transform: scale(1.15) translateY(-3px); box-shadow: 0 0 15px #FFCA28; }
+  #fishTimerBarBg { width: 100%; height: 12px; background: #222; border: 2px solid #555; border-radius: 6px; overflow: hidden; margin-top: 15px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);}
+  #fishTimerBar { width: 100%; height: 100%; background: linear-gradient(90deg, #E53935, #FF5252); }
+
+  /* ---------- NPC DIALOGUE UI ---------- */
+  #dialogueOverlay { 
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); 
+      width: 90%; max-width: 800px; height: 200px; display: none; flex-direction: row; gap: 0; z-index: 45; 
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+  }
+  .dialogue-text-box { 
+      flex: 1; background: #F4E2C7; border: 8px solid #C99661; border-right: none; border-radius: 8px 0 0 8px; 
+      padding: 25px 30px; font-family: 'Courier New', Courier, monospace; font-size: 22px; font-weight: 700; color: #5C4033; position: relative; box-shadow: inset 0 0 0 4px #FFF3E0, inset 0 0 10px rgba(0,0,0,0.1); line-height: 1.6; 
+  }
+  .dialogue-portrait-box { 
+      width: 220px; background: #EED1D3; border: 8px solid #C99661; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 15px; position: relative; box-shadow: inset 0 0 0 4px #F7E4E5;
+  }
+  .portrait-decoration { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .dialogue-portrait { width: 160px; height: 160px; background: transparent; border: none; overflow: hidden; position: relative; z-index: 2; }
+  .dialogue-name { position: absolute; bottom: -20px; background: #F4E2C7; padding: 6px 24px; border-radius: 6px; border: 6px solid #C99661; font-size: 20px; font-weight: 900; color: #5C4033; box-shadow: inset 0 0 0 3px #FFF3E0; }
+  .dialogue-next { position: absolute; bottom: 15px; right: 20px; font-size: 20px; color: #D84315; animation: bounceX 0.6s infinite alternate; }
+  @keyframes bounceX { from { transform: translateX(0); } to { transform: translateX(5px); } }
+
+  /* ---------- CONTROLS ---------- */
+  #touchControls{ position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; align-items:flex-end; padding:18px; z-index:40; pointer-events:none; }
+  #dpad{ position:relative; width:156px; height:156px; pointer-events:none; }
+  .dpad-btn{ position:absolute; width:52px; height:52px; border-radius:14px; background:rgba(255,248,225,0.9); border:3px solid var(--wood-dark); color:var(--wood-dark); font-size:20px; font-weight:900; display:flex; align-items:center; justify-content:center; pointer-events:auto; touch-action:none; -webkit-user-select:none; user-select:none; box-shadow:0 4px 0 rgba(0,0,0,0.3); cursor:pointer; }
+  .dpad-btn:active, .dpad-btn.pressed{ background:var(--gold); transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,0.3); }
+  #btnUp{ top:0; left:52px; } #btnLeft{ top:52px; left:0; } #btnDown{ top:104px; left:52px; } #btnRight{ top:52px; left:104px; }
+  #btnInteract{ width:74px; height:74px; border-radius:50%; background:var(--gold); border:4px solid var(--gold-dark); color:#4a2f0f; font-size:24px; font-weight:900; pointer-events:auto; touch-action:none; -webkit-user-select:none; user-select:none; box-shadow:0 5px 0 var(--gold-dark); cursor:pointer; align-self:flex-end; }
+  #btnInteract:active, #btnInteract.pressed{ transform:translateY(3px); box-shadow:0 2px 0 var(--gold-dark); }
+
+  #farmWrap{flex:1;position:relative;background:var(--grass);overflow:hidden;}
+  .game-svg { position:absolute; width:100%; height:100%; top:0; left:0; display:none; }
+  .game-svg.active { display:block; }
+  #houseSvg { background: #212121; }
+  #caveSvg { background: #1a1512; }
+
+  .ready-pulse{animation:pulse 1.5s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08); filter: brightness(1.2);}}
+  @keyframes blinkCursor { 0%,100%{opacity: 0.2;} 50%{opacity: 0.8;} }
+  .target-cursor { animation: blinkCursor 1s infinite; }
+
+  #seedDock{ display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap; background:linear-gradient(180deg, #6D4C41, #3E2723); border-top:5px solid #27140C; padding:12px;z-index:25; position:relative; box-shadow: 0 -4px 10px rgba(0,0,0,0.3);}
+  .seed-chip{ background:linear-gradient(180deg, var(--cream), #E0E0E0); border:3px solid var(--wood-dark); border-radius:12px; padding:6px 10px; display:flex; flex-direction:column; align-items:center; min-width:65px; cursor:pointer; font-size:11px; font-weight:700; color:var(--wood-dark); box-shadow:0 4px 0 var(--wood-dark); transition: transform 0.1s;}
+  .seed-chip .emoji{font-size:24px; filter: drop-shadow(2px 2px 1px rgba(0,0,0,0.2));}
+  .seed-chip.selected{background:linear-gradient(180deg, var(--gold), #F9A825); border-color:#E65100; box-shadow:0 2px 0 #E65100, 0 0 10px rgba(255,202,40,0.5); transform:translateY(2px);}
+  .seed-chip .count{font-size:12px; color:#5D4037; font-weight: 900;}
+  .seed-chip:disabled, .seed-chip.zero{opacity:0.4; cursor:not-allowed; filter: grayscale(100%);}
+
+  /* ---------- MODALS ---------- */
+  .modal-overlay{ position:absolute;inset:0;background:rgba(20,10,5,0.7); display:none;align-items:center;justify-content:center;z-index:50; backdrop-filter: blur(2px); }
+  .modal-overlay.show{display:flex;}
+  .modal-box{ background:var(--cream); border:6px solid var(--wood-dark); border-radius:20px; width:min(500px,95vw); max-height:85vh; overflow-y:auto; box-shadow:0 15px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(141,110,99,0.2); padding:24px 26px; position: relative;}
+  .modal-box h2{margin:0 0 6px; color:var(--wood-dark); font-size:22px; text-shadow: 1px 1px 0 #FFF; border-bottom: 2px dashed var(--wood-light); padding-bottom: 8px;}
+  .modal-box .modal-sub{margin:0 0 16px; font-size:13px; color:#6D4C41;}
+  .close-x{ position:absolute; top: 15px; right: 20px; background:none; border:none; font-size:24px; cursor:pointer; color:var(--wood-dark); font-weight:900; transition: transform 0.1s;}
+  .close-x:hover{ transform: scale(1.2); color: #D84315; }
+  
+  .shop-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(180deg, #FFFFFF, #F5F5F5); border:2px solid #D7CCC8; border-radius:12px; padding:10px 14px; margin-bottom:10px; box-shadow: 0 3px 0 #D7CCC8;}
+  .shop-row .info{display:flex;align-items:center;gap:12px;}
+  .shop-row .info .emoji{font-size:28px; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.15));}
+  .shop-row .info .names b{display:block;font-size:15px; color: #3E2723;}
+  .shop-row .info .names span{font-size:12px;color:#795548; display:block;}
+  .shop-btn{ background:linear-gradient(180deg, var(--gold), #F9A825); border:2px solid #E65100; border-radius:8px; padding:8px 14px; font-weight:800; font-size:13px; color:#4E342E; cursor:pointer; box-shadow:0 3px 0 #E65100; white-space:nowrap; text-shadow: 1px 1px 0 rgba(255,255,255,0.4);}
+  .shop-btn:hover{ filter: brightness(1.1); transform: translateY(-1px); }
+  .shop-btn:active{ transform: translateY(2px); box-shadow:0 1px 0 #E65100; }
+  .shop-btn:disabled{opacity:0.4;cursor:not-allowed;filter:none; transform:none; box-shadow:0 3px 0 #E65100;}
+  .shop-btn.sell{background:linear-gradient(180deg, #9CCC65, #689F38); border-color:#33691E; box-shadow:0 3px 0 #33691E; color: #FFF; text-shadow: 1px 1px 0 rgba(0,0,0,0.3);}
+  
+  .quest-card { background: linear-gradient(135deg, #FFF9C4, #FFECB3); border: 4px dashed #F57F17; border-radius: 16px; padding: 20px; margin-bottom: 20px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.1);}
+  .quest-title { font-size: 18px; color: #E65100; font-weight: 900; margin: 0 0 10px 0; text-transform: uppercase;}
+  .quest-req { font-size: 26px; margin: 10px 0; filter: drop-shadow(2px 2px 1px rgba(0,0,0,0.1));}
+  .quest-reward { font-size: 18px; font-weight: 900; color: #D84315; margin-bottom: 15px; background: rgba(255,255,255,0.6); display: inline-block; padding: 4px 12px; border-radius: 20px;}
+
+  .inv-grid { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; margin-bottom: 24px;}
+  .inv-item { background: linear-gradient(180deg, #FFFFFF, #EEEEEE); border: 3px solid var(--wood-light); border-radius: 14px; padding: 12px 6px; text-align: center; width: 90px; position: relative; box-shadow: 0 4px 0 var(--wood-light);}
+  .inv-item .emoji { font-size: 32px; line-height: 1; margin-bottom:6px; filter: drop-shadow(2px 4px 2px rgba(0,0,0,0.2)); }
+  .inv-item .name { font-size: 12px; font-weight: 900; color: var(--wood-dark); }
+  .inv-item .badge { position: absolute; top: -10px; right: -10px; background: linear-gradient(135deg, #FF5252, #C62828); color: white; border-radius: 50%; width: 28px; height: 28px; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #FFF; z-index:2; box-shadow: 0 2px 4px rgba(0,0,0,0.3);}
+  .eat-btn { background: linear-gradient(180deg, #66BB6A, #388E3C); color: white; border: 2px solid #1B5E20; border-radius: 8px; font-size: 11px; font-weight: 900; padding: 4px 0; margin-top: 8px; cursor: pointer; width: 100%; box-shadow: 0 2px 0 #1B5E20; text-shadow: 1px 1px 0 rgba(0,0,0,0.3);}
+  
+  .section-label{font-size:14px; font-weight:900; color:var(--wood-dark); margin:18px 0 8px; text-transform:uppercase; letter-spacing:1px; display: flex; align-items: center; gap: 8px;}
+  .section-label::after { content: ''; flex: 1; height: 2px; background: var(--wood-light); opacity: 0.5; }
+
+  #toast{ position:absolute; top:20px; left:50%; transform:translateX(-50%); background: linear-gradient(90deg, #3E2723, #5D4037); color:var(--cream); padding:12px 24px; border-radius:30px; font-size:14px; font-weight:900; z-index:100; opacity:0; pointer-events:none; transition:opacity .3s, top .3s; box-shadow: 0 10px 20px rgba(0,0,0,0.4); border: 2px solid #8D6E63;}
+  #toast.show{opacity:1; top:30px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <svg style="position: absolute; width: 0; height: 0; pointer-events: none;" aria-hidden="true">
+    <defs>
+      <filter id="shadow"><feDropShadow dx="0" dy="8" stdDeviation="4" flood-color="#000" flood-opacity="0.35"/></filter>
+      <filter id="shadow-sm"><feDropShadow dx="0" dy="4" stdDeviation="2" flood-color="#000" flood-opacity="0.3"/></filter>
+      <filter id="shadow-plot"><feDropShadow dx="2" dy="2" stdDeviation="1" flood-color="#000" flood-opacity="0.2"/></filter>
+      
+      <radialGradient id="treeG" cx="35%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#8BC34A"/><stop offset="100%" stop-color="#33691E"/>
+      </radialGradient>
+      <radialGradient id="treeP" cx="35%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#F8BBD0"/><stop offset="100%" stop-color="#C2185B"/>
+      </radialGradient>
+      <radialGradient id="bushG" cx="30%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#9CCC65"/><stop offset="100%" stop-color="#1B5E20"/>
+      </radialGradient>
+      <linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#D7CCC8"/><stop offset="100%" stop-color="#8D6E63"/>
+      </linearGradient>
+      <linearGradient id="houseG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFCC80"/><stop offset="100%" stop-color="#EF6C00"/>
+      </linearGradient>
+      <linearGradient id="roofG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#EF5350"/><stop offset="100%" stop-color="#B71C1C"/>
+      </linearGradient>
+      <radialGradient id="pondG" cx="45%" cy="45%" r="60%">
+        <stop offset="0%" stop-color="#4FC3F7"/><stop offset="100%" stop-color="#0277BD"/>
+      </radialGradient>
+      <linearGradient id="dirtG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#D7CCC8"/><stop offset="100%" stop-color="#8D6E63"/>
+      </linearGradient>
+      <linearGradient id="floorG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#A1887F"/><stop offset="100%" stop-color="#5D4037"/>
+      </linearGradient>
+
+      <!-- แพทเทิร์นหญ้า -->
+      <pattern id="grass-pattern" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+         <path d="M20,25 Q25,15 30,25 M65,70 Q70,60 75,70 M30,80 Q35,70 40,80" fill="none" stroke="#689F38" stroke-width="2" stroke-linecap="round"/>
+         <circle cx="50" cy="40" r="1.5" fill="#C5E1A5" />
+         <circle cx="85" cy="20" r="1.5" fill="#C5E1A5" />
+      </pattern>
+      <!-- แพทเทิร์นพื้นบ้าน -->
+      <pattern id="floor-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+         <rect x="0" y="0" width="40" height="40" fill="none" stroke="#4E342E" stroke-width="1"/>
+         <line x1="20" y1="0" x2="20" y2="40" stroke="#4E342E" stroke-width="1"/>
+      </pattern>
+      <!-- แพทเทิร์นหมู่บ้านพื้นหิน -->
+      <pattern id="cobble" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+         <rect width="40" height="40" fill="#CFD8DC"/>
+         <path d="M0,20 L40,20 M20,0 L20,20 M0,40 L0,20 M40,40 L40,20" stroke="#B0BEC5" stroke-width="2"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <div id="menuScreen">
+    <svg id="menuBg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7EC8E3"/><stop offset="100%" stop-color="#FFE9A8"/></linearGradient></defs>
+      <rect width="100%" height="100%" fill="url(#skyGrad)"/>
+      <path d="M0,400 Q200,340 400,400 T800,390 V600 H0 Z" fill="#7CB342"/>
+      <path d="M0,440 Q220,380 450,440 T800,430 V600 H0 Z" fill="#8BC34A"/>
+    </svg>
+    <div class="menu-panel">
+      <h1 class="title-font">🌾 FARM VALLEY</h1>
+      <p class="subtitle">แผนที่ใหญ่ขึ้น! แวะหมู่บ้าน ขุดแร่ ตกปลา หนีซอมบี้</p>
+      <button class="menu-btn" id="startBtn">▶ เริ่มเกม</button>
+      <button class="menu-btn secondary" id="howtoBtn">📖 วิธีเล่น</button>
+      <div id="howtoBox">
+        <p>🎮 <b>ควบคุม:</b> W,A,S,D เดิน / กด E กระทำ / Tab เปิดกระเป๋า</p>
+        <p>📍 <b>สำรวจ:</b> เดินไปตามทางเดินเพื่อเข้าหมู่บ้านทางตะวันออก หรือบ่อปลาทางใต้</p>
+        <p>⛏️ <b>ถ้ำขุดแร่:</b> ใช้เงิน 1,000฿ ปลดล็อคปากถ้ำ (มุมขวาบนสุด) กด E เพื่อลงถ้ำ</p>
+        <p>💀 <b>ซอมบี้:</b> ออกมาหลัง 18:00น. ต้องซื้อ "ขวานเหล็ก" ที่ร้านรับซื้อแร่มากำจัดมัน!</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="gameScreen">
+    <div id="hud">
+      <div class="hud-left">
+        <div class="hud-pill">💰 <span id="moneyDisplay">0</span>฿</div>
+        <div class="hud-pill">📅 วันที่ <span id="dayDisplay">1</span></div>
+        <div class="hud-pill time-panel">
+          <div style="display:flex; justify-content:space-between; width:100%; font-size:16px; font-weight: 900; color: #E65100;">
+            <span id="weatherIcon" style="filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.2));">☀️</span> 
+            <span id="timeDisplay" style="text-shadow: 1px 1px 0px rgba(255,255,255,0.8);">06:00</span>
+          </div>
+          <div style="width:100%; height:10px; background:linear-gradient(to right, #81D4FA 15%, #FFCA28 50%, #FF7043 75%, #3949AB 95%); border-radius:5px; position:relative; box-shadow:inset 0 2px 4px rgba(0,0,0,0.5); border: 1px solid #5D4037;">
+            <div id="timeSlider" style="position:absolute; top:-12px; left:0%; transform:translateX(-50%); font-size:24px; transition:left 1s linear; filter:drop-shadow(0px 2px 4px rgba(0,0,0,0.6)); z-index: 2;">☀️</div>
+          </div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button class="hud-btn alt" id="inventoryBtn">🎒 กระเป๋า</button>
+        <button class="hud-btn alt" id="menuBackBtn">☰ เมนู</button>
+      </div>
+    </div>
+
+    <div id="farmWrap">
+      <div id="nightOverlay"></div>
+      <div id="weatherOverlay"></div>
+      
+      <div id="statusPanel">
+        <div class="bar-title">❤️ พลังชีวิต</div>
+        <div class="bar-bg"><div class="bar-fill health" id="healthFill"></div><span class="bar-val" id="healthText">100/100</span></div>
+        <div class="bar-title mt">🍗 ความหิว</div>
+        <div class="bar-bg"><div class="bar-fill hunger" id="hungerFill"></div><span class="bar-val" id="hungerText">100/100</span></div>
+      </div>
+
+      <div id="fishingMinigame">
+        <h3 id="fishTitle">🎣 รอปลามากินเหยื่อ...</h3>
+        <div id="fishPrompt"></div>
+        <div id="fishTimerBarBg"><div id="fishTimerBar"></div></div>
+      </div>
+
+      <div id="touchControls">
+        <div id="dpad">
+          <button type="button" class="dpad-btn" id="btnUp">▲</button>
+          <button type="button" class="dpad-btn" id="btnLeft">◀</button>
+          <button type="button" class="dpad-btn" id="btnDown">▼</button>
+          <button type="button" class="dpad-btn" id="btnRight">▶</button>
+        </div>
+        <button type="button" id="btnInteract">E</button>
+      </div>
+
+      <svg id="farmSvg" class="game-svg active" xmlns="http://www.w3.org/2000/svg">
+        <g id="mapLayer"></g>
+        <g id="zombieLayer"></g>
+        <g id="highlightLayer">
+          <rect id="targetCursor" class="target-cursor" x="-100" y="-100" width="70" height="70" rx="8" fill="rgba(255, 255, 255, 0.2)" stroke="#FFF" stroke-width="4" stroke-dasharray="8" display="none" pointer-events="none"/>
+        </g>
+        <g id="playerLayer">
+           <g id="playerChar" filter="url(#shadow-sm)">
+             <ellipse cx="20" cy="52" rx="15" ry="6" fill="rgba(0,0,0,0.4)"/>
+             <rect x="11" y="44" width="8" height="9" rx="3" fill="#3E2723"/>
+             <rect x="21" y="44" width="8" height="9" rx="3" fill="#3E2723"/>
+             <g id="playerUpperBody">
+               <rect x="13" y="32" width="14" height="15" rx="3" fill="#1565C0"/>
+               <rect x="10" y="18" width="20" height="20" rx="6" fill="#D32F2F"/>
+               <path d="M 13 18 L 13 32 L 27 32 L 27 18 Z" fill="#388E3C"/>
+               <circle cx="20" cy="12" r="10" fill="#FFCCBC"/>
+               <path d="M 10 10 Q 20 2 30 10 Q 32 4 25 2 Q 15 2 10 10 Z" fill="#3E2723"/>
+               <ellipse cx="20" cy="8" rx="16" ry="5" fill="#FFCA28"/>
+               <path d="M 12 8 Q 20 -3 28 8 Z" fill="#F57F17"/>
+             </g>
+           </g>
+        </g>
+      </svg>
+
+      <!-- House / Cave SVGs remain identical internally, just their entrance coords changed -->
+      <svg id="houseSvg" class="game-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+        <rect x="0" y="0" width="1000" height="750" fill="#111"/> 
+        <rect x="180" y="80" width="640" height="540" fill="url(#floorG)" stroke="#3E2723" stroke-width="12"/>
+        <rect x="180" y="80" width="640" height="540" fill="url(#floor-pattern)"/>
+        
+        <rect x="450" y="600" width="100" height="30" fill="#5D4037" stroke="#3E2723" stroke-width="4"/>
+        <text x="500" y="615" font-size="14" fill="#FFF" text-anchor="middle" font-weight="bold" opacity="0.6">▼ EXIT</text>
+        
+        <g id="bedObj" transform="translate(220, 150)" filter="url(#shadow)">
+            <rect x="0" y="0" width="130" height="190" rx="12" fill="#4E342E"/>
+            <rect x="10" y="10" width="110" height="170" rx="8" fill="#FFCC80"/>
+            <rect x="10" y="80" width="110" height="100" rx="6" fill="#EF5350"/> 
+            <rect x="25" y="20" width="80" height="45" rx="10" fill="#FFF"/> 
+            <text x="65" y="145" font-size="18" fill="#FFF" font-weight="bold" text-anchor="middle">พักผ่อน</text>
+        </g>
+        <g id="kitchenObj" transform="translate(600, 110)" filter="url(#shadow)">
+            <rect x="0" y="0" width="200" height="100" fill="#B0BEC5" stroke="#455A64" stroke-width="4"/> 
+            <rect x="0" y="0" width="200" height="25" fill="#CFD8DC"/> 
+            <circle cx="45" cy="50" r="28" fill="#37474F"/> 
+            <circle cx="45" cy="50" r="18" fill="#FF5252"/> 
+            <rect x="110" y="30" width="70" height="45" rx="5" fill="#81D4FA" stroke="#0277BD" stroke-width="3"/> 
+            <text x="100" y="125" font-size="18" fill="#FFF" text-anchor="middle" font-weight="bold">🍳 ทำอาหาร</text>
+        </g>
+        <g id="houseHighlightLayer">
+          <rect id="houseTargetCursor" class="target-cursor" x="-100" y="-100" width="70" height="70" rx="8" fill="rgba(255, 255, 255, 0.2)" stroke="#FFF" stroke-width="4" stroke-dasharray="8" display="none" pointer-events="none"/>
+        </g>
+        <g id="housePlayerLayer"></g> 
+      </svg>
+
+      <svg id="caveSvg" class="game-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+        <rect x="0" y="0" width="1000" height="750" fill="#1a1512"/>
+        <path d="M 100 100 L 900 100 L 900 650 L 100 650 Z" fill="#2D241E" stroke="#5C4033" stroke-width="12"/>
+        <rect x="450" y="630" width="100" height="30" fill="#4E342E" stroke="#2D241E" stroke-width="4"/>
+        <text x="500" y="650" font-size="14" fill="#E0E0E0" text-anchor="middle" font-weight="bold">▼ กลับฟาร์ม</text>
+
+        <g id="silverNode" transform="translate(300, 250)" class="mine-node" data-ore="silver">
+           <ellipse cx="0" cy="15" rx="35" ry="15" fill="#424242"/>
+           <path d="M-25,10 L-10,-10 L10,-5 L25,15 Z" fill="#9E9E9E" stroke="#E0E0E0" stroke-width="3"/>
+           <text x="0" y="-20" font-size="12" fill="#E0E0E0" text-anchor="middle" font-weight="bold">แร่เงิน (กด E)</text>
+        </g>
+        <g id="goldNode" transform="translate(700, 350)" class="mine-node" data-ore="gold">
+           <ellipse cx="0" cy="15" rx="40" ry="18" fill="#3E2723"/>
+           <path d="M-30,12 L-15,-15 L15,-10 L30,18 Z" fill="#FFB300" stroke="#FFE082" stroke-width="3"/>
+           <text x="0" y="-25" font-size="12" fill="#FFD54F" text-anchor="middle" font-weight="bold">แร่ทองคำ (กด E)</text>
+        </g>
+        <g id="caveHighlightLayer">
+          <rect id="caveTargetCursor" class="target-cursor" x="-100" y="-100" width="70" height="70" rx="8" fill="rgba(255, 255, 255, 0.2)" stroke="#FFF" stroke-width="4" stroke-dasharray="8" display="none" pointer-events="none"/>
+        </g>
+        <g id="cavePlayerLayer"></g>
+      </svg>
+
+      <div id="dialogueOverlay">
+          <div class="dialogue-text-box">
+              <span id="dialogueText"></span>
+              <div class="dialogue-next">▼</div>
+          </div>
+          <div class="dialogue-portrait-box">
+              <div class="portrait-decoration">
+                  <svg style="position:absolute; top:-15px; right:-15px; width:70px; height:70px;" viewBox="0 0 100 100">
+                      <path d="M50 20 C30 10, 10 30, 20 50 C10 70, 30 90, 50 80 C70 90, 90 70, 80 50 C90 30, 70 10, 50 20 Z" fill="#F4B4C4" stroke="#C99661" stroke-width="3"/>
+                      <path d="M50 35 C40 30, 30 40, 35 50 C30 60, 40 70, 50 65 C60 70, 70 60, 65 50 C70 40, 60 30, 50 35 Z" fill="#F8C8D4" stroke="#C99661" stroke-width="3"/>
+                  </svg>
+                  <svg style="position:absolute; bottom:10px; left:-10px; width:50px; height:80px;" viewBox="0 0 50 100">
+                      <path d="M25 50 Q 5 40 10 25 Q 30 20 25 50" fill="#A3C293" stroke="#C99661" stroke-width="3"/>
+                      <path d="M25 50 Q 45 60 40 75 Q 20 80 25 50" fill="#A3C293" stroke="#C99661" stroke-width="3"/>
+                  </svg>
+              </div>
+              <div class="dialogue-portrait">
+                  <svg viewBox="0 0 100 100" width="100%" height="100%">
+                      <path d="M 15 110 L 15 75 Q 50 60 85 75 L 85 110 Z" fill="#2980B9" stroke="#1A5276" stroke-width="2"/>
+                      <path d="M 40 75 L 50 90 L 60 75 Z" fill="#FFF"/>
+                      <circle cx="65" cy="85" r="5" fill="#E74C3C" stroke="#C0392B"/>
+                      <path d="M 25 40 Q 25 70 50 70 Q 75 70 75 40 Q 75 10 50 10 Q 25 10 25 40 Z" fill="#F5CBA7"/>
+                      <path d="M 20 35 Q 20 -5 50 -5 Q 80 -5 80 35 L 75 30 L 70 45 L 60 25 L 50 40 L 40 25 L 30 45 L 25 30 Z" fill="#5B2C6F"/>
+                      <path d="M 35 45 Q 40 43 45 45" fill="none" stroke="#333" stroke-width="2"/>
+                      <path d="M 55 45 Q 60 43 65 45" fill="none" stroke="#333" stroke-width="2"/>
+                      <path d="M 45 55 Q 55 60 65 52" fill="none" stroke="#333" stroke-width="2"/>
+                  </svg>
+              </div>
+              <div class="dialogue-name">Victor</div>
+          </div>
+      </div>
+    </div>
+    <div id="seedDock"></div>
+  </div>
+
+  <div class="modal-overlay" id="inventoryModal">
+    <div class="modal-box" style="max-width:600px;">
+      <button class="close-x" data-close="inventoryModal">✕</button>
+      <h2>🎒 กระเป๋าเก็บของ</h2>
+      <div id="inventoryContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="shopModal">
+    <div class="modal-box">
+      <button class="close-x" data-close="shopModal">✕</button>
+      <h2 id="shopModalTitle">🛒 ร้านค้า</h2>
+      <p class="modal-sub" id="shopModalSub"></p>
+      <div id="shopModalContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="cookingModal">
+    <div class="modal-box">
+      <button class="close-x" data-close="cookingModal">✕</button>
+      <h2>🍳 ห้องครัวทำอาหาร</h2>
+      <p class="modal-sub">นำวัตถุดิบที่คุณมีมาทำอาหารเพื่อฟื้นฟูความหิวได้มากกว่าเดิม!</p>
+      <div id="cookingContent"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  document.querySelectorAll("[data-close]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+          var modalId = this.getAttribute("data-close");
+          document.getElementById(modalId).classList.remove("show");
+          gameRunning = true; 
+      });
+  });
+
+  // ========== ขยายขนาดแผนที่เป็น 2200 x 1600 ==========
+  var svgW = 2200, svgH = 1600, svgNS = "http://www.w3.org/2000/svg";
+  
+  var TILE = 70;
+  // เลื่อนแปลงปลูกพืชลงมาหน่อยให้อยู่หน้าบ้าน
+  var PLOT_COORDS = [
+    [240, 420], [320, 420], [400, 420], [240, 500], [320, 500], [400, 500],
+    [540, 340], [620, 340], [700, 340], [540, 420], [620, 420], [700, 420], [540, 500], [620, 500], [700, 500]
+  ];
+  var UNLOCKED_START = 6;
+  var TICK_MS = 2200;
+
+  // ========== อัปเดตพิกัดสถานที่ต่างๆ ให้กระจายตัวในแผนที่ใหญ่ ==========
+  var SHOPS = [
+    { id: 'seed', cx: 1200, cy: 350, w: 120, h: 100, name: "ร้านขายเมล็ด" },
+    { id: 'food', cx: 1600, cy: 350, w: 120, h: 100, name: "ร้านอาหาร" },
+    { id: 'fish', cx: 1200, cy: 650, w: 110, h: 90, name: "ร้านตกปลา" },
+    { id: 'ore',  cx: 1600, cy: 650, w: 110, h: 90, name: "ร้านรับซื้อแร่" }
+  ];
+  var POND = { cx: 400, cy: 1200, w: 300, h: 180, name: "บ่อตกปลา" }; 
+  var NPC = { id: 'npc', cx: 1400, cy: 450, w: 90, h: 90, name: "Victor" };
+  var CAVE_ENTRANCE = { cx: 1950, cy: 200, w: 100, h: 90, name: "ปากถ้ำ" };
+  
+  var DOOR_EXT = { cx: 320, cy: 110, w: 70, h: 70 }; 
+  var DOOR_INT = { cx: 500, cy: 600, w: 100, h: 60 }; 
+  var CAVE_EXIT = { cx: 500, cy: 630, w: 100, h: 60 };
+  var BED = { cx: 285, cy: 245, w: 140, h: 200 };
+  var KITCHEN = { cx: 700, cy: 160, w: 210, h: 110 };
+
+  var ORES = { silver: {name: "แร่เงิน", emoji: "⚪", sell: 80}, gold: {name: "แร่ทอง", emoji: "🟡", sell: 200} };
+  var ORE_ORDER = ["silver", "gold"];
+
+  var SEEDS = {
+    carrot:  {name:"แครอท", emoji:"🥕", buy:5, sell:13, grow:3},
+    tomato:  {name:"มะเขือเทศ", emoji:"🍅", buy:12, sell:31, grow:5},
+    corn:    {name:"ข้าวโพด", emoji:"🌽", buy:22, sell:56, grow:7},
+    pumpkin: {name:"ฟักทอง", emoji:"🎃", buy:35, sell:92, grow:9}
+  };
+  var SEED_ORDER = ["carrot","tomato","corn","pumpkin"];
+
+  var FISHES = {
+    tilapia: {name: "ปลานิล", emoji: "🐟", rarity: "หาง่าย", sell: 30, keys: 4, time: 3500},
+    catfish: {name: "ปลาดุก", emoji: "🐡", rarity: "ปานกลาง", sell: 65, keys: 6, time: 3000},
+    salmon:  {name: "แซลมอน", emoji: "🍣", rarity: "หายาก", sell: 150, keys: 8, time: 2000}
+  };
+  var FISH_ORDER = ["tilapia", "catfish", "salmon"];
+
+  var FOODS = {
+    bread: {name: "ขนมปัง", emoji: "🍞", buy: 15, restore: 25},
+    salad: {name: "สลัดผัก", emoji: "🥗", buy: 35, restore: 60},
+    grilled_fish: {name: "ปลาย่าง", emoji: "🐠", buy: 80, restore: 70},
+    pumpkin_soup: {name: "ซุปฟักทอง", emoji: "🥣", buy: 120, restore: 100}
+  };
+  var FOOD_ORDER = ["bread", "salad", "grilled_fish", "pumpkin_soup"];
+
+  var RECIPES = [
+    { id: 'salad', name: "สลัดผัก", emoji: "🥗", req: {tomato: 2, carrot: 1}, resultInfo: FOODS.salad },
+    { id: 'grilled_fish', name: "ปลาย่าง", emoji: "🐠", req: {tilapia: 1}, resultInfo: FOODS.grilled_fish },
+    { id: 'pumpkin_soup', name: "ซุปฟักทอง", emoji: "🥣", req: {pumpkin: 1, corn: 1}, resultInfo: FOODS.pumpkin_soup }
+  ];
+
+  var state = {
+    map: 'farm', time: 360, weather: 'sunny', money: 80, day: 1, sprinklerLevel: 0,
+    health: 100, maxHealth: 100, hunger: 100, maxHunger: 100,
+    seedInv: {carrot:2, tomato:0, corn:0, pumpkin:0},
+    produceInv: {carrot:0, tomato:0, corn:0, pumpkin:0},
+    fishInv: {tilapia:0, catfish:0, salmon:0},
+    oreInv: {silver:0, gold:0}, foodInv: {bread:1}, 
+    selectedSeed: "carrot", plots: [], 
+    targetType: null, targetIdx: -1, targetObj: null,
+    inDialogue: false, currentQuest: null,
+    caveNodes: { silver: true, gold: true },
+    caveUnlocked: false,
+    hasAxe: false, zombieSpawnedToday: false
+  };
+
+  var zombies = [];
+  var fishingState = { active: false, waiting: false, sequence: [], currentIndex: 0, timer: null, targetFish: null };
+  var player = { x: 420, y: 220, speed: 4.5, walkAnim: 0 }; // เดินเร็วขึ้นนิดนึงเพราะแมพใหญ่ขึ้น
+  var keys = { w: false, a: false, s: false, d: false };
+
+  window.addEventListener('keydown', function(e) {
+    if (e.code === 'Tab') {
+        e.preventDefault();
+        if (gameRunning || $("inventoryModal").classList.contains("show")) {
+            var invModal = $("inventoryModal");
+            if (invModal.classList.contains("show")) { invModal.classList.remove("show"); gameRunning = true; resetKeys(); } 
+            else if (!fishingState.active && !state.inDialogue) { renderInventory(); invModal.classList.add("show"); gameRunning = false; resetKeys(); }
+        } return;
+    }
+    if (fishingState.active) { if (!e.repeat) handleFishingKey(e.code); return; }
+    
+    var isAnyModalOpen = document.querySelectorAll('.modal-overlay.show').length > 0;
+    if (!isAnyModalOpen && !state.inDialogue) {
+        if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.w = true;
+        if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.a = true;
+        if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.s = true;
+        if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.d = true;
+    }
+    if (e.code === 'KeyE' && !e.repeat && gameRunning && !isAnyModalOpen) handleInteraction();
+  });
+  
+  window.addEventListener('keyup', function(e) {
+    if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.w = false;
+    if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.a = false;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.s = false;
+    if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.d = false;
+  });
+
+  function resetKeys() { keys = { w: false, a: false, s: false, d: false }; }
+
+  function initPlots(){ for (var i=0; i<PLOT_COORDS.length; i++){ state.plots.push({ locked: i >= UNLOCKED_START, unlockCost: i<6?0:30+((i-6)*15), planted: null, snowy: false, dead: false }); } }
+  initPlots();
+
+  function formatTime(mins) { var h = Math.floor(mins / 60); var m = mins % 60; return (h<10?'0':'')+h + ':' + (m<10?'0':'')+m; }
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return Math.round(n).toLocaleString("th-TH"); }
+  
+  var toastTimer = null;
+  function showToast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2500);
+  }
+  function el(tag, attrs){ var e = document.createElementNS(svgNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  function generateQuest() {
+      var pool = [
+          {type: 'crop', id: 'carrot', data: SEEDS.carrot},
+          {type: 'crop', id: 'tomato', data: SEEDS.tomato},
+          {type: 'crop', id: 'corn', data: SEEDS.corn},
+          {type: 'fish', id: 'tilapia', data: FISHES.tilapia},
+          {type: 'fish', id: 'catfish', data: FISHES.catfish}
+      ];
+      var item = pool[Math.floor(Math.random() * pool.length)];
+      var amt = Math.floor(Math.random() * 3) + 2; 
+      var reward = Math.floor(item.data.sell * amt * 2.0); 
+      state.currentQuest = { type: item.type, itemId: item.id, name: item.data.name, emoji: item.data.emoji, amount: amt, reward: reward };
+  }
+
+  function updateStatusBars() {
+    if (state.hunger > state.maxHunger) state.hunger = state.maxHunger;
+    if (state.health > state.maxHealth) state.health = state.maxHealth;
+    if (state.hunger < 0) state.hunger = 0; if (state.health < 0) state.health = 0;
+    $("healthFill").style.width = Math.max(0, (state.health / state.maxHealth * 100)) + "%";
+    $("hungerFill").style.width = Math.max(0, (state.hunger / state.maxHunger * 100)) + "%";
+    $("healthText").textContent = Math.max(0, Math.round(state.health)) + "/" + state.maxHealth;
+    $("hungerText").textContent = Math.round(state.hunger) + "/" + state.maxHunger;
+  }
+
+  function updateWeatherVisuals() {
+      var wOverlay = $("weatherOverlay");
+      wOverlay.innerHTML = "";
+      if (state.map !== 'farm') return; 
+
+      if (state.weather === 'rainy') {
+          for(var i=0; i<150; i++) { // เพิ่มจำนวนฝนเพราะจอใหญ่
+              var drop = document.createElement("div"); drop.className = "drop";
+              drop.style.left = Math.random() * 120 - 10 + "vw";
+              drop.style.animationDuration = (0.4 + Math.random() * 0.3) + "s";
+              drop.style.animationDelay = Math.random() * 2 + "s";
+              wOverlay.appendChild(drop);
+          }
+      } else if (state.weather === 'snowy') {
+          for(var j=0; j<120; j++) {
+              var flake = document.createElement("div"); flake.className = "flake";
+              var size = 4 + Math.random() * 6;
+              flake.style.width = size + "px"; flake.style.height = size + "px";
+              flake.style.left = Math.random() * 120 - 10 + "vw";
+              flake.style.animationDuration = (2.5 + Math.random() * 4) + "s";
+              flake.style.animationDelay = Math.random() * 5 + "s";
+              wOverlay.appendChild(flake);
+          }
+      }
+  }
+
+  function drawDecoHouse(cx, cy, color1, color2) {
+      var g = el("g", {transform:`translate(${cx}, ${cy})`, filter:"url(#shadow)"});
+      g.innerHTML = `<rect x="-60" y="-40" width="120" height="80" fill="${color1}" stroke="#3E2723" stroke-width="3" rx="4"/><polygon points="-70,-40 0,-100 70,-40" fill="${color2}" stroke="#B71C1C" stroke-width="4" stroke-linejoin="round"/><rect x="-15" y="0" width="30" height="40" fill="#5D4037"/><rect x="-40" y="-20" width="20" height="20" fill="#B3E5FC" stroke="#3E2723" stroke-width="2"/><rect x="20" y="-20" width="20" height="20" fill="#B3E5FC" stroke="#3E2723" stroke-width="2"/>`;
+      return g;
+  }
+
+  function renderEnvironment(layer) {
+    // 1. วาดพื้นหญ้าใหญ่
+    layer.appendChild(el("rect", {x:0, y:0, width:svgW, height:svgH, fill:"var(--grass)"}));
+    layer.appendChild(el("rect", {x:0, y:0, width:svgW, height:svgH, fill:"url(#grass-pattern)"}));
+    
+    // 2. วาดถนนหลักเชื่อมต่อสถานที่ (Farm -> Pond -> Town -> Cave)
+    layer.appendChild(el("path", {
+        d:"M 350,200 L 350,550 L 1100,550 M 350,550 L 350,1200 M 1700,550 L 1950,250", 
+        stroke:"url(#dirtG)", "stroke-width": 80, fill:"none", "stroke-linejoin":"round", "stroke-linecap":"round", filter:"url(#shadow-plot)"
+    }));
+
+    // 3. วาด Town Square (จัตุรัสหมู่บ้าน)
+    layer.appendChild(el("rect", {
+        x: 1050, y: 250, width: 700, height: 550, rx: 30,
+        fill: "url(#cobble)", stroke: "#9E9E9E", "stroke-width": 6, filter:"url(#shadow-plot)"
+    }));
+    
+    // น้ำพุกลางเมือง
+    var fountain = el("g", {transform:"translate(1400, 500)", filter:"url(#shadow-sm)"});
+    fountain.innerHTML = `<circle cx="0" cy="0" r="50" fill="#CFD8DC" stroke="#78909C" stroke-width="6"/><circle cx="0" cy="0" r="40" fill="#4FC3F7"/><circle cx="0" cy="0" r="15" fill="#B0BEC5"/><path d="M-10,-10 Q0,-30 10,-10" stroke="#E1F5FE" stroke-width="4" fill="none"/><path d="M-20,0 Q0,-20 20,0" stroke="#E1F5FE" stroke-width="4" fill="none"/>`;
+    layer.appendChild(fountain);
+
+    // บ้านประดับในหมู่บ้าน
+    layer.appendChild(drawDecoHouse(1150, 150, "#FFCC80", "#EF5350"));
+    layer.appendChild(drawDecoHouse(1650, 150, "#C5E1A5", "#558B2F"));
+    layer.appendChild(drawDecoHouse(1050, 850, "#FFE082", "#F57F17"));
+    layer.appendChild(drawDecoHouse(1750, 850, "#F48FB1", "#AD1457"));
+
+    // รั้วรอบฟาร์ม
+    layer.appendChild(el("path", {
+        d:"M 100,300 L 100,700 L 800,700 L 800,300", 
+        stroke:"#8D6E63", "stroke-width": 10, fill:"none", "stroke-dasharray":"25, 15", filter:"url(#shadow-sm)"
+    }));
+
+    // ถ้ำ
+    var caveEnt = el("g", {transform:`translate(${CAVE_ENTRANCE.cx - 50}, ${CAVE_ENTRANCE.cy - 40})`, filter:"url(#shadow)"});
+    if (state.caveUnlocked) {
+        caveEnt.innerHTML = `<rect x="0" y="0" width="100" height="70" fill="#4E342E" stroke="#27140C" stroke-width="4" rx="10"/><path d="M 20 70 L 20 30 Q 50 -10 80 30 L 80 70 Z" fill="#111" stroke="#3E2723" stroke-width="6"/><text x="50" y="88" font-size="14" fill="#FFF" text-anchor="middle" font-weight="bold">⛏️ ถ้ำขุดแร่</text>`;
+    } else {
+        caveEnt.innerHTML = `<rect x="0" y="0" width="100" height="70" fill="#4E342E" stroke="#27140C" stroke-width="4" rx="10"/><path d="M 20 70 L 20 30 Q 50 -10 80 30 L 80 70 Z" fill="#111" stroke="#3E2723" stroke-width="6"/><rect x="25" y="25" width="50" height="45" fill="rgba(0,0,0,0.5)" rx="5"/><text x="50" y="45" font-size="20" fill="#FFF" text-anchor="middle">🔒</text><text x="50" y="65" font-size="12" fill="#FFCA28" text-anchor="middle" font-weight="bold">1,000฿</text><text x="50" y="88" font-size="14" fill="#FFB300" text-anchor="middle" font-weight="bold">ซ่อมแซมถ้ำ</text>`;
+    }
+    layer.appendChild(caveEnt);
+
+    // บ่อปลา (ขยายให้ใหญ่ขึ้นให้สมกับแมพ)
+    var pond = el("g", {transform:`translate(${POND.cx}, ${POND.cy})`, filter:"url(#shadow-plot)"});
+    pond.innerHTML = `<ellipse cx="0" cy="0" rx="150" ry="90" fill="#8D6E63"/><ellipse cx="0" cy="0" rx="140" ry="80" fill="url(#pondG)"/><path d="M-60,20 Q-30,30 0,20 T60,20 M20,-30 Q50,-15 80,-30" stroke="#B3E5FC" stroke-width="3" fill="none" opacity="0.6"/><rect x="-45" y="-130" width="90" height="55" fill="url(#woodG)" stroke="#5D4037" stroke-width="3"/><line x1="-45" y1="-105" x2="45" y2="-105" stroke="#5D4037" stroke-width="3"/><rect x="-40" y="-140" width="10" height="25" fill="#5D4037"/><rect x="30" y="-140" width="10" height="25" fill="#5D4037"/>`;
+    layer.appendChild(pond);
+
+    // บ้านผู้เล่น
+    var house = el("g", {transform:"translate(280, 20)", filter:"url(#shadow)"});
+    house.innerHTML = `<rect x="0" y="50" width="200" height="120" fill="url(#houseG)" stroke="#BF360C" stroke-width="3" rx="4"/><polygon points="-20,50 100,-40 220,50" fill="url(#roofG)" stroke="#B71C1C" stroke-width="4"/><rect x="85" y="90" width="30" height="55" fill="#8D6E63" stroke="#4E342E" stroke-width="4" rx="2"/><rect x="25" y="80" width="35" height="35" fill="#B3E5FC" stroke="#33691E" stroke-width="5" rx="2"/><line x1="42" y1="80" x2="42" y2="115" stroke="#33691E" stroke-width="4"/><line x1="25" y1="97" x2="60" y2="97" stroke="#33691E" stroke-width="4"/>`;
+    layer.appendChild(house);
+
+    // NPC
+    var npcLayer = el("g", {transform:`translate(${NPC.cx - NPC.w/2}, ${NPC.cy - NPC.h/2})`, filter:"url(#shadow-sm)"});
+    npcLayer.innerHTML = `<rect x="0" y="20" width="55" height="45" fill="url(#woodG)" stroke="#4E342E" stroke-width="4" rx="4"/><g transform="translate(65, 35)"><rect x="-12" y="15" width="24" height="28" rx="6" fill="#2980B9"/><circle cx="0" cy="5" r="11" fill="#F5CBA7"/><path d="M-15,5 Q0,-15 15,5 Z" fill="#5B2C6F"/><text x="0" y="-12" font-size="22" text-anchor="middle" fill="#FFCA28" font-weight="900" stroke="#E65100" stroke-width="1">!</text></g>`;
+    layer.appendChild(npcLayer);
+
+    // ร้านค้า
+    var seedShop = el("g", {transform:`translate(${SHOPS[0].cx - SHOPS[0].w/2}, ${SHOPS[0].cy - SHOPS[0].h/2})`, filter:"url(#shadow)"});
+    seedShop.innerHTML = `<rect x="0" y="30" width="110" height="65" fill="#E65100" stroke="#BF360C" stroke-width="4" rx="4"/><text x="55" y="26" font-size="18" fill="#FFF" text-anchor="middle" font-weight="900">SEEDS</text>`;
+    layer.appendChild(seedShop);
+
+    var foodShop = el("g", {transform:`translate(${SHOPS[1].cx - SHOPS[1].w/2}, ${SHOPS[1].cy - SHOPS[1].h/2})`, filter:"url(#shadow)"});
+    foodShop.innerHTML = `<rect x="0" y="30" width="110" height="65" fill="#FFB300" stroke="#F57F17" stroke-width="4" rx="4"/><text x="55" y="26" font-size="18" fill="#FFF" text-anchor="middle" font-weight="900">FOOD</text>`;
+    layer.appendChild(foodShop);
+
+    var fishShop = el("g", {transform:`translate(${SHOPS[2].cx - SHOPS[2].w/2}, ${SHOPS[2].cy - SHOPS[2].h/2})`, filter:"url(#shadow)"});
+    fishShop.innerHTML = `<rect x="0" y="30" width="110" height="60" fill="#4FC3F7" stroke="#0277BD" stroke-width="4" rx="4"/><path d="M-10,35 L120,35 L55,-5 Z" fill="#0288D1" stroke="#01579B" stroke-width="4" stroke-linejoin="round"/><circle cx="55" cy="45" r="15" fill="#1C3A4d"/><text x="50" y="20" font-size="16" fill="#FFF" text-anchor="middle" font-weight="900" text-shadow="1px 1px 0 #01579B">FISH</text><path d="M38,55 Q50,65 62,55 Q50,45 38,55 Z" fill="#A8D8EA"/>`;
+    layer.appendChild(fishShop);
+
+    var oreShop = el("g", {transform:`translate(${SHOPS[3].cx - SHOPS[3].w/2}, ${SHOPS[3].cy - SHOPS[3].h/2})`, filter:"url(#shadow)"});
+    oreShop.innerHTML = `<rect x="0" y="30" width="110" height="60" fill="#78909C" stroke="#37474F" stroke-width="4" rx="4"/><path d="M-10,35 L120,35 L55,0 Z" fill="#546E7A" stroke="#263238" stroke-width="4" stroke-linejoin="round"/><circle cx="55" cy="45" r="14" fill="#E0E0E0" stroke="#9E9E9E" stroke-width="2"/><text x="55" y="22" font-size="15" fill="#FFF" text-anchor="middle" font-weight="900" text-shadow="1px 1px 0 #263238">ORES</text>`;
+    layer.appendChild(oreShop);
+
+    // หุ่นไล่กา
+    var scarecrow = el("g", {transform:"translate(500, 460)", filter:"url(#shadow-sm)"});
+    scarecrow.innerHTML = `<line x1="0" y1="0" x2="0" y2="45" stroke="#5D4037" stroke-width="5" stroke-linecap="round"/><line x1="-22" y1="18" x2="22" y2="18" stroke="#5D4037" stroke-width="5" stroke-linecap="round"/><rect x="-15" y="18" width="30" height="32" fill="#1976D2" rx="4"/><circle cx="0" cy="5" r="12" fill="#FFE082"/><polygon points="-20,2 0,-16 20,2" fill="#E65100" stroke="#BF360C" stroke-width="2" stroke-linejoin="round"/>`;
+    layer.appendChild(scarecrow);
+
+    // ต้นไม้และพุ่มไม้ประดับ (สร้างป่าขนาดย่อม)
+    var treeCoords = [
+        [150, 150], [80, 250], [150, 800], [250, 850], [120, 950], [250, 1050], 
+        [850, 200], [950, 150], [1800, 350], [1950, 450], [1850, 600], 
+        [1850, 850], [1950, 1000], [1600, 1200], [1400, 1300], [1200, 1400], 
+        [900, 1350], [700, 1450], [150, 1450]
+    ];
+    treeCoords.forEach((c, idx) => {
+        var isPink = idx % 3 === 0;
+        var t = el("g", {transform:`translate(${c[0]}, ${c[1]})`, filter:"url(#shadow)"});
+        var fillG = isPink ? "url(#treeP)" : "url(#treeG)";
+        var fillB = isPink ? "#F8BBD0" : "#9CCC65";
+        t.innerHTML = `<rect x="-10" y="0" width="20" height="45" fill="url(#woodG)" rx="5"/><circle cx="0" cy="-20" r="50" fill="${fillG}"/><circle cx="-20" cy="-35" r="30" fill="${fillB}"/><circle cx="20" cy="-25" r="35" fill="${fillB}"/>`;
+        layer.appendChild(t);
+    });
+
+    var bushCoords = [[100,400], [100,500], [100,600], [750,400], [750,500], [750,600]];
+    bushCoords.forEach(c => {
+        var b = el("g", {transform:`translate(${c[0]}, ${c[1]})`, filter:"url(#shadow)"});
+        b.innerHTML = `<circle cx="0" cy="0" r="22" fill="url(#bushG)"/>`;
+        layer.appendChild(b);
+    });
+  }
+
+  function renderFarm(){
+    var mapLayer = $("mapLayer"); mapLayer.innerHTML = ""; renderEnvironment(mapLayer);
+    for (var i=0; i<state.plots.length; i++){ renderPlot(mapLayer, state.plots[i], i, PLOT_COORDS[i][0], PLOT_COORDS[i][1]); }
+  }
+
+  function renderPlot(layer, plot, idx, x, y){
+    var g = el("g", {class:"plot-group", "data-idx":idx, transform:"translate("+x+","+y+")"});
+    g.appendChild(el("rect",{x:0,y:0,width:TILE,height:TILE,rx:10,fill:plot.locked?"#558B2F":"url(#dirtG)",stroke:plot.locked?"#33691E":"#5D4037","stroke-width":3}));
+    if (plot.locked){ g.appendChild(el("text",{x:TILE/2,y:TILE/2+6,"text-anchor":"middle","font-size":20,fill:"#FFF59D", "font-weight":"bold"})); g.lastChild.textContent="🔒"; layer.appendChild(g); return; }
+    if (!plot.planted){ layer.appendChild(g); return; }
+    
+    var plantG = el("g", {transform:"translate("+(TILE/2)+","+(TILE/2+5)+")"});
+    var info = SEEDS[plot.planted.type];
+    if (plot.planted.stage >= info.grow){
+      plantG.classList.add("ready-pulse");
+      plantG.appendChild(el("circle", {cx:0, cy:-10, r:15, fill:"#8BC34A"}));
+      plantG.appendChild(el("text", {x:0, y:-5, "text-anchor":"middle", "font-size":20})); plantG.lastChild.textContent=info.emoji;
+    } else {
+      plantG.appendChild(el("circle",{cx:0,cy:0,r:10,fill:"#7CB342"}));
+    }
+    g.appendChild(plantG); layer.appendChild(g);
+  }
+
+  function renderHUD(){ 
+      $("moneyDisplay").textContent = fmt(state.money); 
+      $("dayDisplay").textContent = state.day; 
+      $("timeDisplay").textContent = formatTime(state.time);
+      
+      var wIcon = "☀️";
+      if (state.weather === 'rainy') wIcon = "🌧️";
+      if (state.weather === 'snowy') wIcon = "❄️";
+      $("weatherIcon").textContent = wIcon;
+
+      var pct = Math.max(0, Math.min(100, ((state.time - 360) / 1080) * 100));
+      var slider = $("timeSlider");
+      slider.style.left = pct + "%";
+      slider.style.transform = "translateX(-50%)";
+
+      if (state.time < 1020) { slider.textContent = "☀️"; }       
+      else if (state.time < 1140) { slider.textContent = "🌇"; }  
+      else { slider.textContent = "🌙"; }
+  }
+  
+  function renderCaveNodes() {
+      var sNode = $("silverNode");
+      var gNode = $("goldNode");
+      if(sNode) sNode.style.display = state.caveNodes.silver ? "block" : "none";
+      if(gNode) gNode.style.display = state.caveNodes.gold ? "block" : "none";
+  }
+
+  function renderSeedDock(){
+    var dock = $("seedDock"); dock.innerHTML = "";
+    SEED_ORDER.forEach(function(key){
+      var info = SEEDS[key], owned = state.seedInv[key];
+      var chip = document.createElement("div");
+      chip.className = "seed-chip" + (state.selectedSeed===key ? " selected":"") + (owned<=0 ? " zero":"");
+      chip.innerHTML = '<span class="emoji">'+info.emoji+'</span><span>'+info.name+'</span><span class="count">x'+owned+'</span>';
+      chip.addEventListener("click", function(){ state.selectedSeed = key; renderSeedDock(); });
+      dock.appendChild(chip);
+    });
+  }
+
+  function startNextDay() {
+      state.day++; state.time = 360; state.health = state.maxHealth; state.hunger = state.maxHunger;
+      
+      var rW = Math.random();
+      state.weather = (rW < 0.5) ? 'sunny' : (rW < 0.8 ? 'rainy' : 'snowy');
+      
+      state.caveNodes.silver = Math.random() < 0.6;
+      state.caveNodes.gold = Math.random() < 0.4;
+      renderCaveNodes();
+      
+      state.zombieSpawnedToday = false;
+      zombies = [];
+      var zLayer = $("zombieLayer");
+      if (zLayer) zLayer.innerHTML = "";
+      
+      renderFarm(); renderHUD(); updateStatusBars(); switchMap('house');
+      showToast("เช้าวันใหม่ วันที่ " + state.day + " (" + (state.weather==='sunny'?'แดดออก ☀️':(state.weather==='rainy'?'ฝนตก 🌧️':'หิมะตก ❄️')) + ")");
+  }
+
+  function timeTick() {
+      if (!gameRunning) return;
+      state.time += 10; 
+      if (state.time >= 1440) { showToast("คุณง่วงจนสลบไป... 💤"); startNextDay(); }
+      renderHUD();
+      
+      var nightOver = $("nightOverlay");
+      if (state.map === 'farm' && state.time >= 1080) { 
+          var opacity = Math.min(0.8, (state.time - 1080) / 360 * 0.8);
+          nightOver.style.opacity = opacity;
+      } else { nightOver.style.opacity = 0; }
+  }
+
+  function renderInventory() {
+      var content = $("inventoryContent"); content.innerHTML = "";
+      
+      var html = '<div class="section-label">🛠️ อุปกรณ์</div><div class="inv-grid">';
+      if(state.hasAxe) html += `<div class="inv-item"><div class="emoji">🪓</div><div class="name">ขวานเหล็ก</div></div>`;
+      else html += '<div class="modal-sub empty">ยังไม่มีอุปกรณ์ต่อสู้</div>';
+      html += '</div>';
+
+      html += '<div class="section-label">🌱 ของในกระเป๋า</div><div class="inv-grid">';
+      SEED_ORDER.forEach(key => { if(state.seedInv[key]>0) html += `<div class="inv-item"><div class="badge">${state.seedInv[key]}</div><div class="emoji">${SEEDS[key].emoji}</div><div class="name">${SEEDS[key].name}</div></div>`; });
+      SEED_ORDER.forEach(key => { if(state.produceInv[key]>0) html += `<div class="inv-item"><div class="badge">${state.produceInv[key]}</div><div class="emoji">${SEEDS[key].emoji}</div><div class="name">${SEEDS[key].name}</div></div>`; });
+      FISH_ORDER.forEach(key => { if(state.fishInv[key]>0) html += `<div class="inv-item"><div class="badge">${state.fishInv[key]}</div><div class="emoji">${FISHES[key].emoji}</div><div class="name">${FISHES[key].name}</div></div>`; });
+      ORE_ORDER.forEach(key => { if(state.oreInv[key]>0) html += `<div class="inv-item"><div class="badge">${state.oreInv[key]}</div><div class="emoji">${ORES[key].emoji}</div><div class="name">${ORES[key].name}</div></div>`; });
+      FOOD_ORDER.forEach(key => { if(state.foodInv[key]>0) html += `<div class="inv-item"><div class="badge">${state.foodInv[key]}</div><div class="emoji">${FOODS[key].emoji}</div><div class="name">${FOODS[key].name}</div></div>`; });
+      html += '</div>'; content.innerHTML = html;
+  }
+
+  function openCookingModal() {
+      gameRunning = false; resetKeys();
+      var content = $("cookingContent"); content.innerHTML = "";
+      RECIPES.forEach(function(r) {
+          var row = document.createElement("div"); row.className = "shop-row";
+          var reqHtml = ""; var canCook = true;
+          for (let reqKey in r.req) {
+              let itemInfo = SEEDS[reqKey] || FISHES[reqKey];
+              let have = (state.produceInv[reqKey] || 0) + (state.fishInv[reqKey] || 0);
+              if(have < r.req[reqKey]) canCook = false;
+              reqHtml += `<span style="color:${have >= r.req[reqKey] ? '#388E3C' : '#D32F2F'}; margin-right:12px;">${itemInfo.emoji} ${have}/${r.req[reqKey]}</span>`;
+          }
+          row.innerHTML = `<div class="info"><span class="emoji">${r.emoji}</span><div class="names"><b>${r.name}</b><span style="display:flex; margin-top:4px;">${reqHtml}</span></div></div>`;
+          var btn = document.createElement("button"); btn.className = "shop-btn"; btn.textContent = "ทำอาหาร"; btn.disabled = !canCook;
+          if(canCook) btn.onclick = function(){ 
+             for (let k in r.req) { 
+                 if(state.produceInv[k] !== undefined) state.produceInv[k] -= r.req[k];
+                 if(state.fishInv[k] !== undefined) state.fishInv[k] -= r.req[k]; 
+             }
+             state.foodInv[r.id] = (state.foodInv[r.id] || 0) + 1; showToast("ทำอาหารสำเร็จ!"); openCookingModal();
+          }; 
+          row.appendChild(btn); content.appendChild(row);
+      });
+      $("cookingModal").classList.add("show");
+  }
+
+  window.openShopModal = function(shopId) {
+      var shop = SHOPS.find(s => s.id === shopId) || (shopId === 'npc' ? NPC : null);
+      if(!shop) return;
+      gameRunning = false; resetKeys();
+      var content = $("shopModalContent"); content.innerHTML = "";
+      
+      if (shopId === 'npc') {
+          $("shopModalTitle").textContent = "📜 กระดานภารกิจของ " + NPC.name;
+          if (!state.currentQuest) generateQuest();
+          var q = state.currentQuest;
+          $("shopModalSub").textContent = "รวบรวมของมาส่งให้ Victor เพื่อรับรางวัลพิเศษ!";
+          
+          var have = 0;
+          if (q.type === 'crop') have = state.produceInv[q.itemId] || 0;
+          if (q.type === 'fish') have = state.fishInv[q.itemId] || 0;
+          
+          var row = document.createElement("div"); row.className = "quest-card";
+          row.innerHTML = `<div class="quest-title">ต้องการ: ${q.name}</div>
+                           <div class="quest-req">${q.emoji} ${have} / ${q.amount}</div>
+                           <div class="quest-reward">รางวัล: ${fmt(q.reward)}฿</div>`;
+                           
+          var btn = document.createElement("button"); btn.className = "shop-btn"; 
+          btn.textContent = "ส่งมอบภารกิจ"; btn.disabled = have < q.amount;
+          btn.onclick = function() {
+              if (q.type === 'crop') state.produceInv[q.itemId] -= q.amount;
+              if (q.type === 'fish') state.fishInv[q.itemId] -= q.amount;
+              state.money += q.reward;
+              showToast("ส่งภารกิจสำเร็จ! รับรางวัล " + fmt(q.reward) + "฿ 🎉");
+              state.currentQuest = null; 
+              renderHUD(); openShopModal('npc');
+          };
+          row.appendChild(btn); content.appendChild(row);
+      }
+      else if (shopId === 'seed') {
+          $("shopModalTitle").textContent = "🛒 " + shop.name;
+          $("shopModalSub").textContent = "ซื้อเมล็ดพันธุ์สำหรับปลูกในฟาร์ม";
+          SEED_ORDER.forEach(function(key) {
+              var info = SEEDS[key];
+              var row = document.createElement("div"); row.className = "shop-row";
+              row.innerHTML = `<div class="info"><span class="emoji">${info.emoji}</span><div class="names"><b>${info.name}</b><span>ราคาซื้อ: ${info.buy}฿ | ขายผลผลิต: ${info.sell}฿</span></div></div>`;
+              
+              var btnBuy = document.createElement("button"); btnBuy.className = "shop-btn"; btnBuy.textContent = "ซื้อ (-" + info.buy + "฿)";
+              btnBuy.disabled = state.money < info.buy;
+              btnBuy.onclick = function() { if (state.money >= info.buy) { state.money -= info.buy; state.seedInv[key]++; showToast("ซื้อเมล็ด " + info.name + " สำเร็จ!"); renderHUD(); renderSeedDock(); openShopModal(shopId); } };
+              
+              var btnSell = document.createElement("button"); btnSell.className = "shop-btn sell"; btnSell.textContent = "ขาย (+" + info.sell + "฿)";
+              btnSell.style.marginLeft = "8px"; btnSell.disabled = state.produceInv[key] <= 0;
+              btnSell.onclick = function() { if (state.produceInv[key] > 0) { state.produceInv[key]--; state.money += info.sell; showToast("ขาย " + info.name + " ได้เงินแล้ว!"); renderHUD(); openShopModal(shopId); } };
+
+              var btnDiv = document.createElement("div"); btnDiv.appendChild(btnBuy); btnDiv.appendChild(btnSell);
+              row.appendChild(btnDiv); content.appendChild(row);
+          });
+      }
+      else if (shopId === 'food') {
+          $("shopModalTitle").textContent = "🛒 " + shop.name;
+          $("shopModalSub").textContent = "ซื้ออาหารฟื้นฟูพลังงาน";
+          FOOD_ORDER.forEach(function(key) {
+              var info = FOODS[key];
+              var row = document.createElement("div"); row.className = "shop-row";
+              row.innerHTML = `<div class="info"><span class="emoji">${info.emoji}</span><div class="names"><b>${info.name}</b><span>ราคา: ${info.buy}฿</span></div></div>`;
+              var btnBuy = document.createElement("button"); btnBuy.className = "shop-btn"; btnBuy.textContent = "ซื้อ (-" + info.buy + "฿)";
+              btnBuy.disabled = state.money < info.buy;
+              btnBuy.onclick = function() { if (state.money >= info.buy) { state.money -= info.buy; state.foodInv[key] = (state.foodInv[key]||0)+1; showToast("ซื้อ " + info.name + " สำเร็จ!"); renderHUD(); openShopModal(shopId); } };
+              row.appendChild(btnBuy); content.appendChild(row);
+          });
+      }
+      else if (shopId === 'fish') {
+          $("shopModalTitle").textContent = "🛒 " + shop.name;
+          $("shopModalSub").textContent = "รับซื้อปลาที่คุณตกมาได้จากบ่อ";
+          FISH_ORDER.forEach(function(key) {
+              var info = FISHES[key];
+              var row = document.createElement("div"); row.className = "shop-row";
+              row.innerHTML = `<div class="info"><span class="emoji">${info.emoji}</span><div class="names"><b>${info.name}</b><span>ราคารับซื้อ: ${info.sell}฿</span></div></div>`;
+              var btnSell = document.createElement("button"); btnSell.className = "shop-btn sell"; btnSell.textContent = "ขาย (+" + info.sell + "฿)";
+              btnSell.disabled = state.fishInv[key] <= 0;
+              btnSell.onclick = function() { if (state.fishInv[key] > 0) { state.fishInv[key]--; state.money += info.sell; showToast("ขาย " + info.name + " สำเร็จ!"); renderHUD(); openShopModal(shopId); } };
+              row.appendChild(btnSell); content.appendChild(row);
+          });
+      }
+      else if (shopId === 'ore') {
+          $("shopModalTitle").textContent = "🛒 " + shop.name;
+          $("shopModalSub").textContent = "รับซื้อแร่หายาก และขายอุปกรณ์";
+          
+          if (!state.hasAxe) {
+              var rowAxe = document.createElement("div"); rowAxe.className = "shop-row";
+              rowAxe.innerHTML = `<div class="info"><span class="emoji">🪓</span><div class="names"><b>ขวานเหล็ก</b><span>อาวุธสำหรับต่อสู้ซอมบี้ (ซื้อครั้งเดียว)</span></div></div>`;
+              var btnBuyAxe = document.createElement("button"); btnBuyAxe.className = "shop-btn"; btnBuyAxe.textContent = "ซื้อ (-500฿)";
+              btnBuyAxe.disabled = state.money < 500;
+              btnBuyAxe.onclick = function() { 
+                  if (state.money >= 500) { 
+                      state.money -= 500; state.hasAxe = true; 
+                      showToast("ได้รับขวานเหล็ก พร้อมลุยซอมบี้แล้ว! 🪓"); 
+                      renderHUD(); openShopModal(shopId); 
+                  } 
+              };
+              rowAxe.appendChild(btnBuyAxe); content.appendChild(rowAxe);
+          }
+
+          ORE_ORDER.forEach(function(key) {
+              var info = ORES[key];
+              var row = document.createElement("div"); row.className = "shop-row";
+              row.innerHTML = `<div class="info"><span class="emoji">${info.emoji}</span><div class="names"><b>${info.name}</b><span>ราคารับซื้อ: ${info.sell}฿</span></div></div>`;
+              var btnSell = document.createElement("button"); btnSell.className = "shop-btn sell"; btnSell.textContent = "ขาย (+" + info.sell + "฿)";
+              btnSell.disabled = state.oreInv[key] <= 0;
+              btnSell.onclick = function() { if (state.oreInv[key] > 0) { state.oreInv[key]--; state.money += info.sell; showToast("ขาย " + info.name + " สำเร็จ!"); renderHUD(); openShopModal(shopId); } };
+              row.appendChild(btnSell); content.appendChild(row);
+          });
+      }
+      $("shopModal").classList.add("show");
+  };
+
+  function switchMap(targetMap) {
+      state.map = targetMap;
+      $("farmSvg").classList.remove("active"); $("houseSvg").classList.remove("active"); $("caveSvg").classList.remove("active");
+      
+      if (targetMap === 'farm') { 
+          $("farmSvg").classList.add("active"); $("seedDock").style.display = "flex"; $("playerLayer").appendChild($("playerChar"));
+          updateWeatherVisuals();
+          if (state.time >= 1080) $("nightOverlay").style.opacity = Math.min(0.8, (state.time - 1080) / 360 * 0.8);
+      } 
+      else if (targetMap === 'house') { 
+          $("houseSvg").classList.add("active"); $("seedDock").style.display = "none"; $("housePlayerLayer").appendChild($("playerChar")); 
+          $("weatherOverlay").innerHTML = ""; $("nightOverlay").style.opacity = 0;
+      } 
+      else if (targetMap === 'cave') { 
+          $("caveSvg").classList.add("active"); $("seedDock").style.display = "none"; $("cavePlayerLayer").appendChild($("playerChar"));
+          $("weatherOverlay").innerHTML = ""; $("nightOverlay").style.opacity = 0;
+      }
+  }
+
+  function startFishing() {
+      if(state.hunger < 3) { showToast("หิวเกินไป ไม่มีแรงตกปลา 😫"); return; }
+      gameRunning = false; fishingState.active = true; fishingState.waiting = true;
+      state.hunger -= 3; updateStatusBars();
+      
+      $("fishingMinigame").style.display = "block";
+      $("fishTitle").textContent = "🎣 กำลังรอปลามากินเหยื่อ..."; $("fishTitle").style.color = "#81D4FA";
+      $("fishPrompt").innerHTML = ""; $("fishTimerBar").style.width = "100%";
+
+      var r = Math.random();
+      var selectedFishId = r < 0.6 ? 'tilapia' : (r < 0.9 ? 'catfish' : 'salmon');
+      fishingState.targetFish = FISHES[selectedFishId]; fishingState.targetFish.id = selectedFishId;
+
+      setTimeout(function() {
+          if(!fishingState.active) return;
+          fishingState.waiting = false;
+          $("fishTitle").innerHTML = `⚠️ <b>${fishingState.targetFish.name}</b> ติดเบ็ดแล้ว! กดด่วน:`; $("fishTitle").style.color = "#FFCA28";
+          var keysArr = ['W','A','S','D']; fishingState.sequence = [];
+          for(var i=0; i<fishingState.targetFish.keys; i++) fishingState.sequence.push(keysArr[Math.floor(Math.random()*4)]);
+          fishingState.currentIndex = 0; renderFishSequence();
+          
+          var totalTime = fishingState.targetFish.time; var currentTime = totalTime;
+          fishingState.timer = setInterval(function(){
+              currentTime -= 30;
+              $("fishTimerBar").style.width = Math.max(0, (currentTime / totalTime) * 100) + "%";
+              if(currentTime <= 0) endFishing(false, "ปลาหลุดไปแล้ว! ไวหน่อยสิ 🐟💨");
+          }, 30);
+      }, 2000 + Math.random() * 2500);
+  }
+
+  function renderFishSequence() {
+      var html = "";
+      for(var i=0; i<fishingState.sequence.length; i++) {
+          if (i < fishingState.currentIndex) html += `<div class="fish-key correct">✓</div>`;
+          else if (i === fishingState.currentIndex) html += `<div class="fish-key current">${fishingState.sequence[i]}</div>`;
+          else html += `<div class="fish-key">${fishingState.sequence[i]}</div>`;
+      }
+      $("fishPrompt").innerHTML = html;
+  }
+
+  function handleFishingKey(code) {
+      if(!fishingState.active || fishingState.waiting) return;
+      var expectedKey = fishingState.sequence[fishingState.currentIndex];
+      var pressed = code.replace("Key", "").replace("ArrowUp","W").replace("ArrowLeft","A").replace("ArrowDown","S").replace("ArrowRight","D");
+      if (pressed === expectedKey) {
+          fishingState.currentIndex++; renderFishSequence();
+          if (fishingState.currentIndex >= fishingState.sequence.length) {
+              var f = fishingState.targetFish; state.fishInv[f.id] = (state.fishInv[f.id] || 0) + 1;
+              endFishing(true, `สุดยอด! ตกได้ ${f.name} 1 ตัว ${f.emoji}`);
+          }
+      } else { endFishing(false, "กดพลาด! ปลาตกใจหนีไปเลย 💢"); }
+  }
+
+  function endFishing(success, msg) {
+      clearInterval(fishingState.timer); fishingState.active = false; $("fishingMinigame").style.display = "none";
+      showToast(msg); renderHUD();
+      setTimeout(function(){ gameRunning = true; }, 300);
+  }
+
+  var typingTimer = null;
+  function startDialogue() {
+      state.inDialogue = true; resetKeys(); $("dialogueOverlay").style.display = "flex";
+      var textObj = $("dialogueText"); textObj.textContent = "";
+      
+      var msg = "This strawberry jello is truly remarkable.";
+      
+      var i = 0;
+      if(typingTimer) clearInterval(typingTimer);
+      typingTimer = setInterval(function(){
+          if(i < msg.length){ textObj.textContent += msg.charAt(i); i++; } else { clearInterval(typingTimer); }
+      }, 50); 
+  }
+
+  function handleInteraction() {
+      if (state.inDialogue) { 
+          $("dialogueOverlay").style.display = "none"; 
+          state.inDialogue = false; 
+          openShopModal('npc'); 
+          return; 
+      }
+
+      if (state.map === 'house') {
+          if (state.targetType === 'door_out') { player.x = DOOR_EXT.cx; player.y = DOOR_EXT.cy + 40; switchMap('farm'); } 
+          else if (state.targetType === 'bed') { startNextDay(); } 
+          else if (state.targetType === 'kitchen') { openCookingModal(); }
+          return;
+      }
+      if (state.map === 'cave') {
+          if (state.targetType === 'cave_exit') { player.x = CAVE_ENTRANCE.cx; player.y = CAVE_ENTRANCE.cy + 50; switchMap('farm'); }
+          else if (state.targetType === 'mine_node') {
+              var oreType = state.targetObj.getAttribute("data-ore");
+              if (!state.caveNodes[oreType]) return;
+              
+              if (state.hunger < 5) { showToast("หิวเกินไป ไม่มีแรงขุดแร่! 😫"); return; }
+              state.hunger -= 5;
+              state.oreInv[oreType] = (state.oreInv[oreType] || 0) + 1;
+              
+              state.caveNodes[oreType] = false;
+              renderCaveNodes();
+              
+              showToast("ขุดพบ " + ORES[oreType].name + " สำเร็จ! ⛏️ " + ORES[oreType].emoji);
+              updateStatusBars();
+          }
+          return;
+      }
+
+      if (state.targetType === 'zombie' && state.targetIdx !== -1) {
+          var z = zombies[state.targetIdx];
+          if (!z.active) return;
+          if (state.hasAxe) {
+              z.active = false;
+              var zEl = $("zombie_"+z.id);
+              if (zEl) {
+                  zEl.style.transition = "opacity 0.2s";
+                  zEl.style.opacity = 0;
+                  setTimeout(() => zEl.remove(), 200);
+              }
+              showToast("💥 กำจัดซอมบี้สำเร็จ! (+10฿)");
+              state.money += 10; renderHUD();
+          } else {
+              showToast("😱 คุณไม่มีอาวุธ! รีบวิ่งหนีเร็วเข้า!");
+          }
+          return;
+      }
+
+      if (state.targetType === 'door_in') { player.x = DOOR_INT.cx; player.y = DOOR_INT.cy - 40; switchMap('house'); return; }
+      
+      if (state.targetType === 'cave_in') { 
+          if (state.caveUnlocked) {
+              player.x = 500; player.y = 580; switchMap('cave'); 
+          } else {
+              if (state.money >= 1000) {
+                  state.money -= 1000;
+                  state.caveUnlocked = true;
+                  showToast("ปลดล็อคถ้ำสำเร็จ! เตรียมขุดแร่ได้เลย ⛏️");
+                  renderFarm(); 
+                  renderHUD();
+              } else {
+                  showToast("ต้องใช้เงิน 1,000฿ เพื่อเคลียร์หินหน้าถ้ำ 🔒");
+              }
+          }
+          return; 
+      }
+      
+      if (state.targetType === 'npc') { startDialogue(); return; }
+      if (state.targetType === 'pond') { startFishing(); return; }
+      if (state.targetType === 'shop' && state.targetObj) { openShopModal(state.targetObj.id); return; }
+      
+      if (state.targetType === 'plot' && state.targetIdx !== -1) {
+          var idx = state.targetIdx, plot = state.plots[idx], key = state.selectedSeed;
+          if (plot.locked) {
+              if (state.money >= plot.unlockCost) { state.money -= plot.unlockCost; plot.locked = false; renderFarm(); renderHUD(); }
+          } else if (!plot.planted) {
+              if (state.seedInv[key] > 0){ state.seedInv[key]--; plot.planted = {type:key, stage:0}; renderFarm(); renderSeedDock(); }
+          } else {
+              var info = SEEDS[plot.planted.type];
+              if (plot.planted.stage >= info.grow) { state.produceInv[plot.planted.type]++; plot.planted = null; renderFarm(); }
+          }
+      }
+  }
+
+  function growTick(){
+    state.plots.forEach(function(plot){
+      if (plot.locked || !plot.planted) return;
+      if (plot.planted.stage < SEEDS[plot.planted.type].grow) plot.planted.stage++;
+    });
+    if (state.map === 'farm') renderFarm();
+  }
+
+  var gameLoopId = null, gameRunning = false;
+  function updateGame(){
+    if (!gameRunning) { gameLoopId = requestAnimationFrame(updateGame); return; }
+    
+    var isMoving = false;
+    var boundW = state.map === 'farm' ? svgW : 900; 
+    var boundH = state.map === 'farm' ? svgH : 650;
+    var minX = state.map === 'farm' ? 20 : 100; 
+    var minY = state.map === 'farm' ? 20 : 100;
+
+    if (keys.w && player.y > minY) { player.y -= player.speed; isMoving = true; }
+    if (keys.s && player.y < boundH - 20) { player.y += player.speed; isMoving = true; }
+    if (keys.a && player.x > minX) { player.x -= player.speed; isMoving = true; }
+    if (keys.d && player.x < boundW - 20) { player.x += player.speed; isMoving = true; }
+
+    var charEl = $("playerChar");
+    if(charEl) charEl.setAttribute("transform", `translate(${player.x - 20}, ${player.y - 52})`);
+
+    if (state.map === 'farm') {
+        if (state.time >= 1080 && !state.zombieSpawnedToday) {
+            state.zombieSpawnedToday = true;
+            var numZ = Math.floor(Math.random() * 4); 
+            if (numZ > 0) {
+                showToast("⚠️ ระวัง! คืนนี้มีซอมบี้โผล่มา " + numZ + " ตัว!");
+                var zLayer = $("zombieLayer"); if(zLayer) zLayer.innerHTML = "";
+                for(var i=0; i<numZ; i++) {
+                    var zx = Math.random() < 0.5 ? Math.random()*300 : svgW - Math.random()*300;
+                    var zy = Math.random() * svgH;
+                    var zid = Date.now() + i;
+                    zombies.push({ id: zid, x: zx, y: zy, speed: 1.5 + Math.random()*1.0, active: true });
+                    
+                    var zg = el("g", {id: "zombie_"+zid, filter:"url(#shadow-sm)"});
+                    zg.innerHTML = `
+                        <ellipse cx="20" cy="52" rx="15" ry="6" fill="rgba(0,0,0,0.4)"/>
+                        <rect x="13" y="32" width="14" height="15" rx="3" fill="#37474F"/>
+                        <rect x="10" y="18" width="20" height="20" rx="6" fill="#455A64"/>
+                        <circle cx="20" cy="12" r="10" fill="#689F38"/>
+                        <circle cx="15" cy="10" r="2.5" fill="#E53935"/>
+                        <circle cx="25" cy="10" r="2.5" fill="#E53935"/>
+                        <path d="M 15 16 Q 20 20 25 16" stroke="#1B5E20" stroke-width="2" fill="none"/>
+                    `;
+                    if(zLayer) zLayer.appendChild(zg);
+                }
+            }
+        }
+
+        zombies.forEach((z, i) => {
+            if(!z.active) return;
+            var dx = player.x - z.x;
+            var dy = player.y - z.y;
+            var dist = Math.hypot(dx, dy);
+            
+            if (dist > 0 && dist < 600) { 
+                z.x += (dx/dist) * z.speed;
+                z.y += (dy/dist) * z.speed;
+            }
+            
+            var zEl = $("zombie_"+z.id);
+            if(zEl) {
+                var bounce = Math.sin(Date.now()/150) * 2;
+                zEl.setAttribute("transform", `translate(${z.x - 20}, ${z.y - 52 + bounce})`);
+            }
+            
+            if (dist < 28) {
+                state.health -= 0.15; 
+                updateStatusBars();
+                if(state.health <= 0) {
+                    showToast("💀 คุณถูกซอมบี้ทำร้ายจนสลบ...");
+                    startNextDay();
+                }
+            }
+        });
+    }
+
+    var targetType = null, targetIdx = -1, targetObj = null;
+    var INTERACT_MARGIN = 18;
+    var candidates = [];
+    function inBox(obj, margin) { return player.x > obj.cx - obj.w/2 - margin && player.x < obj.cx + obj.w/2 + margin && player.y > obj.cy - obj.h/2 - margin && player.y < obj.cy + obj.h/2 + margin; }
+
+    if (state.map === 'farm') {
+        for (var i = 0; i < state.plots.length; i++) {
+            var plotObj = { cx: PLOT_COORDS[i][0] + (TILE / 2), cy: PLOT_COORDS[i][1] + (TILE / 2), w: TILE, h: TILE };
+            if (inBox(plotObj, INTERACT_MARGIN)) candidates.push({ type: 'plot', idx: i, obj: plotObj, dist: 0 });
+        }
+        for (var j = 0; j < SHOPS.length; j++) { if (inBox(SHOPS[j], INTERACT_MARGIN)) candidates.push({ type: 'shop', idx: -1, obj: SHOPS[j], dist: 0 }); }
+        if (inBox(NPC, INTERACT_MARGIN)) candidates.push({ type: 'npc', idx: -1, obj: NPC, dist: 0 });
+        if (inBox(DOOR_EXT, INTERACT_MARGIN)) candidates.push({ type: 'door_in', idx: -1, obj: DOOR_EXT, dist: 0 });
+        if (inBox(CAVE_ENTRANCE, INTERACT_MARGIN)) candidates.push({ type: 'cave_in', idx: -1, obj: CAVE_ENTRANCE, dist: 0 });
+        if (inBox(POND, INTERACT_MARGIN)) candidates.push({ type: 'pond', idx: -1, obj: POND, dist: 0 });
+        
+        zombies.forEach((z, i) => {
+            if(!z.active) return;
+            var zObj = { cx: z.x, cy: z.y, w: 40, h: 40 };
+            if (inBox(zObj, INTERACT_MARGIN)) {
+                candidates.push({ type: 'zombie', idx: i, obj: zObj, dist: Math.hypot(player.x - z.x, player.y - z.y) });
+            }
+        });
+
+    } else if (state.map === 'house') {
+        if (inBox(DOOR_INT, INTERACT_MARGIN)) candidates.push({ type: 'door_out', idx: -1, obj: DOOR_INT, dist: 0 });
+        if (inBox(BED, INTERACT_MARGIN)) candidates.push({ type: 'bed', idx: -1, obj: BED, dist: 0 });
+        if (inBox(KITCHEN, INTERACT_MARGIN)) candidates.push({ type: 'kitchen', idx: -1, obj: KITCHEN, dist: 0 });
+    } else if (state.map === 'cave') {
+        if (inBox(CAVE_EXIT, INTERACT_MARGIN)) candidates.push({ type: 'cave_exit', idx: -1, obj: CAVE_EXIT, dist: 0 });
+        
+        var nodes = document.querySelectorAll(".mine-node");
+        nodes.forEach(function(node){
+            if(node.style.display === "none") return;
+            var transform = node.getAttribute("transform");
+            var match = /translate\(([^,]+),\s*([^\)]+)\)/.exec(transform);
+            if(match) {
+                var nx = parseFloat(match[1]), ny = parseFloat(match[2]);
+                var nodeObj = { cx: nx, cy: ny, w: 80, h: 60 };
+                if (inBox(nodeObj, INTERACT_MARGIN)) {
+                    candidates.push({ type: 'mine_node', idx: -1, obj: node, dist: Math.hypot(player.x - nx, player.y - ny) });
+                }
+            }
+        });
+    }
+
+    candidates.sort(function(a, b){ return a.dist - b.dist; });
+    if (candidates.length > 0) { targetType = candidates[0].type; targetIdx = candidates[0].idx; targetObj = candidates[0].obj; }
+    state.targetType = targetType; state.targetIdx = targetIdx; state.targetObj = targetObj;
+    
+    var currentSvg = $(state.map === 'farm' ? 'farmSvg' : (state.map === 'house' ? 'houseSvg' : 'caveSvg'));
+    var cursor = currentSvg ? currentSvg.querySelector(".target-cursor") : null;
+    document.querySelectorAll(".target-cursor").forEach(c => c.setAttribute("display", "none"));
+
+    if (cursor && targetObj) {
+        if (targetType === 'mine_node') {
+            var transform = targetObj.getAttribute("transform");
+            var match = /translate\(([^,]+),\s*([^\)]+)\)/.exec(transform);
+            if(match) {
+                var nx = parseFloat(match[1]), ny = parseFloat(match[2]);
+                cursor.setAttribute("x", nx - 40); cursor.setAttribute("y", ny - 20);
+                cursor.setAttribute("width", 80); cursor.setAttribute("height", 60); cursor.setAttribute("display", "block");
+                cursor.setAttribute("stroke", "#FFF");
+            }
+        } else if (targetType === 'zombie') {
+            cursor.setAttribute("x", targetObj.cx - 30); cursor.setAttribute("y", targetObj.cy - 30);
+            cursor.setAttribute("width", 60); cursor.setAttribute("height", 60); cursor.setAttribute("display", "block");
+            cursor.setAttribute("stroke", "#E53935");
+        } else {
+            cursor.setAttribute("x", targetObj.cx - targetObj.w/2 - 5); cursor.setAttribute("y", targetObj.cy - targetObj.h/2 - 5);
+            cursor.setAttribute("width", targetObj.w + 10); cursor.setAttribute("height", targetObj.h + 10); cursor.setAttribute("display", "block");
+            cursor.setAttribute("stroke", "#FFF");
+        }
+    }
+
+    // มุมกล้องจะจำกัดตามขนาด map ใหญ่ (svgW, svgH) อย่างลื่นไหล
+    var wrap = $("farmWrap"), viewW = wrap.clientWidth || 800, viewH = wrap.clientHeight || 600;
+    var camX = player.x - (viewW / 2), camY = player.y - (viewH / 2);
+    if (state.map === 'farm') {
+        camX = Math.max(0, Math.min(camX, svgW - viewW)); camY = Math.max(0, Math.min(camY, svgH - viewH));
+        $("farmSvg").setAttribute("viewBox", `${camX} ${camY} ${viewW} ${viewH}`);
+    } else if (state.map === 'house') {
+        camX = Math.max(0, Math.min(camX, 1000 - viewW)); camY = Math.max(0, Math.min(camY, 750 - viewH));
+        $("houseSvg").setAttribute("viewBox", `${camX} ${camY} ${viewW} ${viewH}`);
+    } else if (state.map === 'cave') {
+        camX = Math.max(0, Math.min(camX, 1000 - viewW)); camY = Math.max(0, Math.min(camY, 750 - viewH));
+        $("caveSvg").setAttribute("viewBox", `${camX} ${camY} ${viewW} ${viewH}`);
+    }
+    
+    gameLoopId = requestAnimationFrame(updateGame);
+  }
+
+  gameLoopId = requestAnimationFrame(updateGame);
+
+  var growInterval = null, clockInterval = null;
+  $("startBtn").addEventListener("click", function(){
+    $("menuScreen").style.display = "none"; 
+    $("gameScreen").classList.add("active");
+    generateQuest(); 
+    renderHUD(); renderFarm(); renderSeedDock(); updateStatusBars();
+    
+    state.weather = 'sunny'; updateWeatherVisuals();
+    renderCaveNodes();
+
+    gameRunning = true; 
+    if (!growInterval) growInterval = setInterval(growTick, TICK_MS);
+    if (!clockInterval) clockInterval = setInterval(timeTick, 1000); 
+  });
+  
+  $("howtoBtn").addEventListener("click", function(){ $("howtoBox").classList.toggle("show"); });
+  $("menuBackBtn").addEventListener("click", function(){ $("gameScreen").classList.remove("active"); $("menuScreen").style.display = "flex"; gameRunning = false; });
+
+})();
+</script>
+</body>
+</html>
